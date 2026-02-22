@@ -1,0 +1,71 @@
+import json
+import os
+from app import app, db, User, Project, Item
+
+# Delete the old database file to start fresh
+if os.path.exists('craftchain.db'):
+    os.remove('craftchain.db')
+    print("🗑️ Old database deleted.")
+
+with app.app_context():
+    db.create_all()
+    
+    # 1. Load Data
+    with open('items.json', 'r') as f:
+        items_data = json.load(f)
+    with open('recipes.json', 'r') as f:
+        recipes_data = json.load(f)
+
+    id_to_name = {str(i['id']): i['displayName'] for i in items_data}
+    name_to_id = {i['displayName'].lower(): str(i['id']) for i in items_data}
+
+    def get_ingredients(item_id):
+        rid = str(item_id)
+        if rid not in recipes_data: return None
+        
+        recipe = recipes_data[rid][0]
+        ing_counts = {}
+        
+        # Handle different Minecraft recipe formats
+        source = recipe.get('inShape') or [recipe.get('ingredients', [])]
+        for row in source:
+            for item in (row if isinstance(row, list) else [row]):
+                if item and item != 0:
+                    # Handle dict objects or raw IDs
+                    id_val = str(item.get('id') if isinstance(item, dict) else item)
+                    ing_counts[id_val] = ing_counts.get(id_val, 0) + 1
+        
+        yield_amt = recipe.get('result', {}).get('count', 1)
+        return {"ings": ing_counts, "yield": yield_amt}
+
+    def add_item_recursive(proj_id, item_id, qty, parent_id=None):
+        name = id_to_name.get(str(item_id), "Unknown")
+        print(f"📦 Adding: {name} (Qty: {qty})")
+        
+        new_item = Item(project_id=proj_id, item_name=name, quantity_required=qty, parent_item_id=parent_id)
+        db.session.add(new_item)
+        db.session.commit() # Save to get ID for children
+        
+        recipe = get_ingredients(item_id)
+        if recipe:
+            # How many times to craft?
+            batches = (qty + recipe['yield'] - 1) // recipe['yield']
+            for ing_id, ing_qty in recipe['ings'].items():
+                add_item_recursive(proj_id, ing_id, ing_qty * batches, new_item.id)
+
+    # 2. Create Admin and Beacon Project
+    admin = User(username="Admin", role="Planner")
+    db.session.add(admin)
+    db.session.commit()
+
+    target_name = "beacon"
+    target_id = name_to_id.get(target_name)
+    
+    if target_id:
+        proj = Project(name="Ultimate Beacon", creator_id=admin.id)
+        db.session.add(proj)
+        db.session.commit()
+        add_item_recursive(proj.id, target_id, 1)
+        print("✅ Database Rebuilt Successfully!")
+    else:
+        print("❌ Could not find Beacon in items.json")

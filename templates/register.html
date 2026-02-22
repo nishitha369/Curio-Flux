@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CraftChain | Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="mc-window" style="max-width: 500px; text-align: center;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 5px;">REGISTER PLAYER</h1>
+        <span class="subtitle" style="text-transform: uppercase;">Join the Minecraft Coordination Network</span>
+        
+        <form id="registerForm" style="text-align: left; margin-top: 30px;">
+            <label class="mc-label">CHOOSE USERNAME</label>
+            <input type="text" id="reg-username" class="mc-input" style="color: var(--mc-green);" placeholder="e.g. AlexT_49er" required>
+            
+            <label class="mc-label">EMAIL ADDRESS</label>
+            <input type="email" id="reg-email" class="mc-input" style="color: var(--mc-green);" placeholder="alex@craftchain.com">
+            
+            <button type="submit" class="mc-btn mc-btn-green">INITIALIZE ACCOUNT</button>
+        </form>
+        
+        <p style="font-size: 1rem; margin-top: 20px;">
+            <a href="/" style="color:#000; text-decoration: underline;">Already a member? Return to Login here.</a>
+        </p>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('reg-username').value;
+            
+            // Send the new username to the Python backend
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username })
+            });
+            
+            const data = await res.json();
+            
+            // If the backend successfully created the user...
+            if(data.user_id) {
+                // Save who is logged in to the browser
+                localStorage.setItem('userId', data.user_id);
+                localStorage.setItem('username', username);
+                
+                // Teleport them to the dashboard!
+                window.location.href = '/dashboard';
+            } else {
+                alert("Error: Could not register. " + (data.message || ""));
+            }
+        });
+    </script>
+</body>
+</html>

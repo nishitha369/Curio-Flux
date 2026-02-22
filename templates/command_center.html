@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CraftChain | Command</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="mc-window" style="max-width: 800px;">
+        <h1 style="text-align: center;">TEAM COMMAND CENTER</h1>
+        <p style="text-align: center; font-size: 1rem;">Assign roles to unlock suggested tasks and optimize coordination</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 20px;">
+            <div style="background: #a0a0a0; border: 4px solid; border-color: #FFF #555 #555 #FFF;">
+                <div style="background: #666; color: white; text-align: center; padding: 5px; border-bottom: 2px solid #444;">MINER</div>
+                <div style="padding: 15px; text-transform: none; font-size: 1.1rem; min-height: 80px;">
+                    Mine 3x Obsidian<br>Gather sand for Glass
+                </div>
+                <button class="mc-btn" style="width: 100%; border-top: 2px solid #555;">ASSIGN SELF</button>
+            </div>
+            
+            <div style="background: #a0a0a0; border: 4px solid; border-color: #FFF #555 #555 #FFF;">
+                <div style="background: #8b4513; color: white; text-align: center; padding: 5px; border-bottom: 2px solid #5c2e0b;">BUILDER</div>
+                <div style="padding: 15px; text-transform: none; font-size: 1.1rem; min-height: 80px;">
+                    Smelt Glass Blocks<br>Construct Base
+                </div>
+                <button class="mc-btn" style="width: 100%; border-top: 2px solid #555;">ASSIGN SELF</button>
+            </div>
+
+            <div style="background: #a0a0a0; border: 4px solid; border-color: #FFF #555 #555 #FFF;">
+                <div style="background: #256bb8; color: white; text-align: center; padding: 5px; border-bottom: 2px solid #16467d;">PLANNER</div>
+                <div style="padding: 15px; text-transform: none; font-size: 1.1rem; min-height: 80px;">
+                    Mark Nether Star as target
+                </div>
+                <button class="mc-btn" style="width: 100%; border-top: 2px solid #555;">ASSIGN SELF</button>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 30px; text-align: center;">ACTIVE TEAM ASSIGNMENTS</h3>
+        <div class="mc-inset-box" style="font-size: 1.1rem; text-transform: none;">
+            <span style="color: #888;">[13:32:22]</span><br>
+            <span style="color: #55FFFF;">Stevie_123</span> <span style="color: var(--mc-blue);">(Planner)</span><br>
+            <span style="color: #55FFFF;">Alex_The_Builder</span> <span style="color: #AAA;">- Gathering Obsidian</span>
+        </div>
+        
+        <div style="text-align: center;"><a href="/dashboard" class="mc-btn">BACK TO DASHBOARD</a></div>
+    </div>
+</body>
+</html>

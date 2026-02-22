@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CraftChain | Access</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="mc-window" style="max-width: 500px; text-align: center;">
+        <h1 style="font-size: 2.5rem; margin-bottom: 5px;">LOGIN TO CRAFTCHAIN</h1>
+        <span class="subtitle">Coordination Over Chaos</span>
+        
+        <form id="authForm" style="text-align: left; margin-top: 30px;">
+            <label class="mc-label">USERNAME / EMAIL</label>
+            <input type="text" id="username" class="mc-input" placeholder="Enter Username..." required>
+            
+            <label class="mc-label">SECRET KEY</label>
+            <input type="password" id="password" class="mc-input" placeholder="••••••••" required>
+            
+            <button type="submit" class="mc-btn mc-btn-green">ENTER WORLD</button>
+        </form>
+        <p style="font-size: 1rem; margin-top: 20px;"><a href="/register" style="color:#000;">Don't have a project? Register here.</a></p>
+    </div>
+
+    <script>
+        document.getElementById('authForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username })
+            });
+            const data = await res.json();
+            if(data.user_id) {
+                localStorage.setItem('userId', data.user_id);
+                window.location.href = '/dashboard';
+            }
+        });
+    </script>
+</body>
+</html>

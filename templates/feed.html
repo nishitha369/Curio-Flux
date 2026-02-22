@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CraftChain | Feed</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="mc-window">
+        <h1 style="border-bottom: 4px solid #888; padding-bottom: 10px;">ACTIVITY FEED: BEACON</h1>
+        
+        <div style="background: #a0a0a0; padding: 15px; border: 4px solid; border-color: #FFF #555 #555 #FFF; margin-bottom: 20px;">
+            <label class="mc-label">LOG CONTRIBUTION</label>
+            <div style="display: flex; gap: 10px;">
+                <select id="itemSelect" class="mc-input" style="margin: 0;">
+                    <option value="Obsidian">Obsidian</option>
+                    <option value="Glass">Glass</option>
+                </select>
+                <input type="number" id="qty" class="mc-input" value="1" style="width: 100px; margin: 0;">
+                <button class="mc-btn" onclick="logWork()">LOG WORK</button>
+            </div>
+        </div>
+
+        <div class="mc-inset-box" id="feedBox" style="height: 250px; overflow-y: auto;">
+            <div style="margin-bottom: 10px; border-left: 4px solid var(--mc-green); padding-left: 10px;">
+                <span style="color: #888;">[14:32:05]</span> <span style="color: #55FFFF;">Stevie_123</span> contributed 64x Glass
+            </div>
+            <div style="margin-bottom: 10px; border-left: 4px solid var(--mc-gold); padding-left: 10px;">
+                <span style="color: #888;">[15:10:22]</span> <span style="color: var(--mc-gold);">Milestone Reached: All Obsidian collected!</span><br>
+                <span style="color: #55FFFF;">Alex_The_Builder</span> <span style="color: #AAA;">3x Obsidian</span>
+            </div>
+        </div>
+        
+        <div style="text-align: center;"><a href="/dashboard" class="mc-btn">BACK TO DASHBOARD</a></div>
+    </div>
+
+    <script>
+        async function logWork() {
+            const userId = localStorage.getItem('userId');
+            await fetch('/api/contribute', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    item_name: document.getElementById('itemSelect').value,
+                    quantity: parseInt(document.getElementById('qty').value)
+                })
+            });
+            window.location.reload(); 
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CraftChain | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="mc-window">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #888; padding-bottom: 10px; margin-bottom: 20px;">
+            <div>
+                <h1 id="projTitle" style="margin: 0;">PROJECT: LOADING...</h1>
+                <span class="subtitle" style="margin: 0;">Planner: SystemAdmin</span>
+            </div>
+            <div style="text-align: right;">
+                <span style="font-size: 1rem;">OVERALL PROGRESS</span>
+                <div style="width: 150px; height: 20px; background: #000; border: 2px solid #555; margin-top: 5px;">
+                    <div id="progressBar" style="width: 0%; height: 100%; background: var(--mc-green); transition: 0.5s;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mc-inset-box" style="background: #E0E0E0; color: #000;">
+            <strong>Active Bottlenecks:</strong><br>
+            <div id="bottleneckList" style="font-size: 1rem; color: #555;">Loading bottlenecks...</div>
+        </div>
+
+        <h2>CRAFTING DEPENDENCIES</h2>
+        
+        <div id="dependencyList" style="max-height: 300px; overflow-y: auto; padding-right: 10px;">
+            <p>Loading server data...</p>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="/feed" class="mc-btn mc-btn-green" style="width: auto;">GO TO ACTIVITY FEED</a>
+            <p style="font-size: 1rem; margin-top: 10px;">
+                * Use /help to see required roles <a href="/command" style="color: var(--mc-blue);">(Command Center)</a>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // We assume Project ID 1 is the Beacon we just generated
+        const PROJECT_ID = 1;
+
+        async function loadDashboardData() {
+            // 1. Fetch Bottlenecks & Overall Progress
+            const statusRes = await fetch(`/api/project/${PROJECT_ID}/status`);
+            const statusData = await statusRes.json();
+            
+            document.getElementById('projTitle').innerText = `PROJECT ID: ${PROJECT_ID}`;
+            document.getElementById('progressBar').style.width = `${statusData.total_progress}%`;
+            
+            const bnBox = document.getElementById('bottleneckList');
+            if(statusData.active_bottlenecks.length > 0) {
+                bnBox.innerHTML = statusData.active_bottlenecks.map(b => `- Needs ${b.remaining}x ${b.item}`).join('<br>');
+            } else {
+                bnBox.innerHTML = "<span style='color:var(--mc-dark-green);'>All materials gathered! Ready to craft.</span>";
+            }
+
+            // 2. Fetch the actual Item Tree
+            const itemRes = await fetch(`/api/project/${PROJECT_ID}/items`);
+            const items = await itemRes.json();
+            
+            const listDiv = document.getElementById('dependencyList');
+            listDiv.innerHTML = items.map(item => {
+                let badgeClass = "badge-gray";
+                if(item.status === "Completed") badgeClass = "badge-green";
+                if(item.status === "Blocked") badgeClass = "badge-red";
+                
+                let btnHTML = `<button class="mc-btn" style="color: #888; cursor: not-allowed; font-size: 1rem;">LOCKED</button>`;
+                
+                if(item.status === "Completed") {
+                    btnHTML = `<button class="mc-btn" style="color: #888; cursor: not-allowed; font-size: 1rem;">DONE</button>`;
+                } else if (item.status === "Pending") {
+                    btnHTML = `<a href="/feed" class="mc-btn" style="font-size: 1rem;">CONTRIBUTE</a>`;
+                }
+
+                return `
+                <div style="display: flex; justify-content: space-between; align-items: center; background: #a0a0a0; padding: 10px; margin-bottom: 10px; border: 2px solid #555;">
+                    <div>
+                        <span class="badge ${badgeClass}">${item.status.toUpperCase()}</span> 
+                        <strong>${item.name}</strong> (${item.collected} / ${item.required})
+                    </div>
+                    ${btnHTML}
+                </div>`;
+            }).join('');
+        }
+
+        // Run when page loads
+        loadDashboardData();
+    </script>
+</body>
+</html>
